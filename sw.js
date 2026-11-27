@@ -1,6 +1,6 @@
 /* Service worker: giúp app mở được khi mất mạng. Đổi VERSION mỗi lần cập nhật app. */
-const VERSION = 'tamhon-v1.0.2';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'config.js', 'supabase-2.118.0.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const VERSION = 'tamhon-v1.2.0';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'config.js', 'supabase-2.118.0.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'mermaid.png', 'pearl.png', 'seal.png', 'peng1.png', 'peng2.png', 'peng3.png', 'peng4.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

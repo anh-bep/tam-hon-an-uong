@@ -8,10 +8,10 @@ Thế giới đại dương mơ màng, ngọt ngào, hơi tếu. Mọi thứ tr�
 ## Bảng màu
 | Vai trò | Mã |
 |---|---|
-| Nền trên (trời) | `#B4C8F2` |
-| Nền chính (biển periwinkle) | `#8FA3DC` |
-| Xanh đậm (nút phụ, số lượng) | `#4E62AE` |
-| Xanh đêm (tiêu đề) | `#2B3A78` |
+| Nền chuyển màu (trên → dưới) | `#5E95EC` → `#7EA6F0` → `#93ABEA` → `#8C9CDD` |
+| Thanh trên cùng | `#689CEE` → `#82AAF0` (hơi trong) |
+| Xanh đậm (nút phụ, số lượng) | `#3F5DB0` |
+| Xanh đêm (tiêu đề, chữ trên thanh trên) | `#1F2C66` |
 | Chữ chính | `#22305E` |
 | Chữ phụ | `#4A5585` / `#6B76A0` |
 | Thẻ | `#FFFFFF` |
@@ -41,17 +41,21 @@ Quy tắc tương phản: chữ dài luôn là xanh than `#22305E` trên thẻ t
 - Thanh tab dưới cùng trắng, bo 26px phía trên, chừa vùng thanh home iPhone (`env(safe-area-inset-bottom)`); thanh trên chừa tai thỏ.
 - Trang trí: bong bóng nổi chậm phía sau (tắt khi máy bật "giảm chuyển động").
 
-## Linh vật (vẽ riêng bằng SVG trong index.html, không chép nhân vật có sẵn)
-| Linh vật | Dùng ở |
-|---|---|
-| Hải cẩu xám trắng (`#m-seal`) | Tab Tủ nhà |
-| Nàng tiên cá đầu đào, đuôi ngọc, kẹp sao biển (`#m-mermaid`) | Tab Công thức |
-| Rái cá ôm ngọc trai (`#m-otter`) | Tab Lịch, logo, icon app |
-| Cá mập con xách giỏ (`#m-shark`) | Tab Đi chợ |
-| Ngọc trai trong vỏ sò (`#m-pearl`) | Nút nổi "Hôm nay nấu gì?" |
-| San hô hồng (`#m-coral`) | Bảng gợi ý món |
+## Linh vật & hình
+| Linh vật | Dùng ở | Nguồn |
+|---|---|---|
+| Hải cẩu trắng vẫy tay (`seal.png`, `#m-seal`) | Logo, tab Tủ nhà, icon app | Hình công chúa gửi (27/11/2026), đã tách nền |
+| 4 chim cánh cụt đội mũ xanh (`peng1–4.png`: cầm bản đồ, vẫy tay, cầm điện thoại, ôm quà) | Đứng trên đáy cát của cảnh biển (điện thoại: 2 con; màn hình rộng: 4 con) | Hình công chúa gửi (27/11/2026), đã tách nền |
+| Nàng tiên cá tóc cam, đuôi ngọc (`mermaid.png`, `#m-mermaid`) | Tab Công thức | Hình công chúa gửi (27/11/2026), đã tách nền |
+| Vỏ sò ngọc trai + san hô (`pearl.png`, `#m-pearl`) | Nút "Hôm nay nấu gì?", bảng gợi ý món, icon app | Hình công chúa gửi (27/11/2026), đã tách nền |
+| Rái cá ôm sao biển (`#m-otter`) | Tab Lịch | Vẽ SVG |
+| Cá mập con xách giỏ rau (`#m-shark`) | Tab Đi chợ | Vẽ SVG |
 
-Mặt linh vật: 2 chấm mắt `#22305E`, má hồng `#F49A8E` mờ 70%, miệng 1 nét cong.
+Icon app: nền xanh chuyển màu có tia nắng, bong bóng, cát; vỏ ngọc trai bên phải, hải cẩu trắng vẫy tay bên trái, cá cam bơi phía trên, sao biển góc dưới.
+
+Cảnh biển phía sau (cố định, không bấm được): tia nắng mờ, bong bóng nổi, 3 con cá bơi ngang (cam `#FFB86B`, hồng `#F49AC1`, ngọc `#7EDCF0`), đáy cát `#FBE7C2`→`#EBC98F` với rong biển xanh đung đưa, san hô đỏ `#F2735E` và tím `#B26BC8`, sao biển cam/hồng/ngọc, vỏ sò hồng/tím. Tắt chuyển động khi máy bật "giảm chuyển động".
+
+Các linh vật vẽ có chuyển màu nhẹ, mắt có chấm sáng trắng. Mặt linh vật: 2 chấm mắt `#22305E`, má hồng `#F49A8E` mờ 70%, miệng 1 nét cong.
 
 ## Ngôn ngữ & định dạng
 - Giao diện tiếng Việt, xưng "em" với người dùng ở các câu thông báo.

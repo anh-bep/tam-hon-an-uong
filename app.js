@@ -382,7 +382,7 @@ function renderRecipes() {
   h += `<button class="btn sec block" data-act="editRecipe">+ Thêm công thức mới</button>`;
   if (!list.length) return h + `<div class="card">${emptyBox('m-mermaid', f === 'ready' ? 'Chưa có món nào đủ đồ. Thêm đồ vào tủ hoặc xem món thiếu ít nhé.' : 'Không tìm thấy món nào.')}</div>`;
   h += `<div class="card"><ul class="list">${list.map(r => `<li><button class="rowbtn" data-act="recipe" data-id="${esc(r.id)}">
-    <span class="emoji">${esc(r.emoji || '🍽️')}</span><span class="grow"><span class="name">${esc(r.name)}</span><br><span class="row wrap" style="gap:6px">${typeBadge(r.type)}${readyBadge(r, pool)}</span></span>${svg('i-right', '')}</button></li>`).join('')}</ul></div>`;
+    <span class="emoji">${esc(r.emoji || '🍽️')}</span><span class="grow"><span class="name">${esc(r.name)}</span><br><span class="row wrap" style="gap:6px">${typeBadge(r.type)}${readyBadge(r, pool)}</span></span>${svg('i-right', 'chev')}</button></li>`).join('')}</ul></div>`;
   return h;
 }
 let rPeople = null;
@@ -525,7 +525,7 @@ function suggestSheet(d, s) {
     const grp = (arr, t) => arr.filter(x => t.includes(x.r.type));
     const cur = meal(d, s);
     setSheet(`${shead('Hôm nay nấu gì?')}
-      <div class="row">${svg('m-coral', 'm mm')}<p class="sub grow" style="margin:0">Em lục tủ nhà mình rồi gợi ý món nấu được ngay, ưu tiên đồ sắp hết hạn.</p></div>
+      <div class="row">${svg('m-pearl', 'm mm')}<p class="sub grow" style="margin:0">Em lục tủ nhà mình rồi gợi ý món nấu được ngay, ưu tiên đồ sắp hết hạn.</p></div>
       <div class="row" style="margin-top:8px"><span class="name grow">Thêm vào bữa</span><div class="seg" style="grid-template-columns:1fr 1fr;width:180px">${Object.entries(SLOTS).map(([k, v]) => `<button class="${s === k ? 'on' : ''}" data-act="sugSlot" data-s="${k}">${v}</button>`).join('')}</div></div>
       <p class="mini">${DOWL[dow(d)]} ${fmt(d)} · đang có: ${dishLabel(cur) || 'chưa có món'}</p>
       ${!pool.length ? emptyBox('m-seal', 'Tủ đang trống nên em chưa gợi ý được. Thêm đồ vào tủ trước nhé!', '<button class="btn" data-act="goTu">Mở Tủ nhà</button>') : `
@@ -705,8 +705,9 @@ const A = {
   verifyCode: async () => {
     const raw = $('#f-code').value.trim(); if (!raw) return;
     let res;
-    const m = raw.match(/[?&#]token=([^&#\s]+)/);
-    if (m) { const t = (raw.match(/[?&#]type=([a-z_]+)/) || [])[1]; res = await sb.auth.verifyOtp({ token_hash: decodeURIComponent(m[1]), type: ['magiclink', 'signup', 'invite', 'email'].includes(t) ? t : 'email' }); }
+    let txt = raw; for (let k = 0; k < 4; k++) { try { const d = decodeURIComponent(txt); if (d === txt) break; txt = d; } catch (e) { break; } }
+    const m = txt.match(/[?&#]token=([^&#\s]+)/);
+    if (m) { const t = (txt.match(/[?&#]type=([a-z_]+)/) || [])[1]; res = await sb.auth.verifyOtp({ token_hash: m[1], type: ['magiclink', 'signup', 'invite', 'email'].includes(t) ? t : 'email' }); }
     else res = await sb.auth.verifyOtp({ email: loginEmail, token: raw.replace(/\s/g, ''), type: 'email' });
     if (res.error) return toast(viErr(res.error));
     closeSheet(); toast('Đăng nhập thành công!');
