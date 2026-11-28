@@ -271,7 +271,7 @@ let pendingTransfer = null;
 function transferSheet() {
   const t = pendingTransfer; pendingTransfer = null; if (!t) return;
   if (t.err) return openSheet(`${shead('Link đã hết hạn')}<p class="sub">Link đăng nhập này đã dùng rồi hoặc đã quá hạn. Mở app hải cẩu, bấm ⚙️ → Đăng nhập để gửi link mới nhé.</p>`);
-  if (isIOS && !isStandalone) {
+  if (!t.at || (isIOS && !isStandalone)) {
     // iPhone: app cài ngoài màn hình chính không dùng chung đăng nhập với Safari → đưa mã để dán vào app
     openSheet(`${shead('Còn 1 bước nữa 🦭')}
       <p class="sub">Đây là trình duyệt, chưa phải app hải cẩu. Công chúa copy mã bên dưới, mở app hải cẩu ngoài màn hình chính rồi dán vào ô đăng nhập.</p>
@@ -596,6 +596,7 @@ function settingsSheet() {
         ${S.groupId ? `<p class="name">🏠 ${esc(S.groupName || 'Nhà mình')}</p><p class="sub">Mã mời: <b style="font-size:20px;letter-spacing:2px;color:var(--night)">${esc(S.invite || '…')}</b></p>
           <div class="row wrap"><button class="btn sm sun" data-act="copyInvite">Copy mã mời</button><button class="btn sm sec" data-act="members">Thành viên & mời</button></div>` : `<button class="btn block" data-act="groupSetup">Tạo nhà / nhập mã mời</button>`}
         <div class="row wrap" style="margin-top:8px"><button class="btn sm sec" data-act="syncNow">Đồng bộ ngay</button><button class="btn sm ghost" data-act="logout">Đăng xuất</button></div>
+        ${!isStandalone ? `<button class="btn sun block" style="margin-top:8px" data-act="handoff">Chuyển đăng nhập sang app hải cẩu</button>` : ''}
         ${syncErr ? `<p class="mini" style="color:#A3221B">Lỗi gần nhất: ${esc(syncErr)}</p>` : ''}`}
     </div>
     <div class="row"><span class="grow name">Nhà mình thường ăn</span><span class="step"><button data-act="people" data-d="-1" aria-label="Bớt">−</button><span>${st.people} người</span><button data-act="people" data-d="1" aria-label="Thêm">+</button></span></div>
@@ -741,6 +742,15 @@ const A = {
     closeSheet(); toast('Đăng nhập thành công!');
   },
   haveCode: () => loginSheet('code'),
+  handoff: async () => {
+    const { data } = await sb.auth.getSession(); const rt = data.session && data.session.refresh_token;
+    if (!rt) return toast('Trang này chưa đăng nhập');
+    // Trình duyệt này nhường đăng nhập cho app: xoá phiên trên trình duyệt (không báo máy chủ) để mã còn dùng được
+    try { sb.auth.stopAutoRefresh(); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    session = null; S.groupId = null; S.groupName = null; S.invite = null; S.lastPull = null; save(); setSync();
+    pendingTransfer = { rt }; transferSheet();
+  },
   copyTransfer: async () => { const v = $('#f-transfer').value; try { await navigator.clipboard.writeText(v); toast('Đã copy mã, mở app hải cẩu để dán nhé'); } catch (e) { const i = $('#f-transfer'); i.focus(); i.select(); toast('Giữ tay vào mã để copy'); } },
   logout: async () => { await sb.auth.signOut(); session = null; S.groupId = null; S.groupName = null; S.invite = null; S.lastPull = null; save(); closeSheet(); render(); toast('Đã đăng xuất. Dữ liệu vẫn còn trên máy này.'); },
   groupSetup: groupSheet,
