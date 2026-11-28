@@ -184,7 +184,7 @@ function shoppingFor(a, b) {
 
 /* ================= SUPABASE & ĐỒNG BỘ ================= */
 let sb = null, session = null, syncing = false, syncTimer = null, syncErr = '';
-try { if (window.supabase && CFG.supabaseUrl && CFG.supabaseKey) sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }); } catch (e) { sb = null; }
+try { if (window.supabase && CFG.supabaseUrl && CFG.supabaseKey) sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { sb = null; }
 
 function setSync() {
   const el = $('#sync'); if (!el) return;
@@ -251,19 +251,44 @@ function useGroup(g, keepLocal) {
 }
 function viErr(e) {
   const m = (e && (e.message || e.error_description)) || String(e);
-  if (/rate limit|too many/i.test(m)) return 'Gửi email nhiều quá, đợi khoảng 1 tiếng rồi thử lại nhé.';
+  if (/rate limit|too many/i.test(m)) return 'Supabase đang giới hạn email (khoảng 2 email/giờ cho cả app). Đợi một lúc rồi bấm gửi đúng 1 lần nhé.';
+  if (/only request this after/i.test(m)) return 'Vừa gửi rồi, đợi 1 phút rồi thử lại nhé.';
   if (/invalid|expired/i.test(m) && /otp|token/i.test(m)) return 'Mã không đúng hoặc đã hết hạn.';
   if (/Mã mời/.test(m)) return 'Mã mời không đúng.';
   if (/fetch|network/i.test(m)) return 'Không có mạng.';
   return m;
 }
+/* Đăng nhập từ link trong email: link mở ra trình duyệt kèm "vé" đăng nhập ở cuối địa chỉ */
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let pendingTransfer = null;
+(() => {
+  const h = location.hash || ''; if (!/access_token=|error_code=|error=/.test(h)) return;
+  const p = new URLSearchParams(h.slice(1)); history.replaceState(null, '', location.pathname + location.search);
+  if (p.get('error') || p.get('error_code')) { pendingTransfer = { err: p.get('error_code') || p.get('error') }; return; }
+  pendingTransfer = { at: p.get('access_token'), rt: p.get('refresh_token') };
+})();
+function transferSheet() {
+  const t = pendingTransfer; pendingTransfer = null; if (!t) return;
+  if (t.err) return openSheet(`${shead('Link đã hết hạn')}<p class="sub">Link đăng nhập này đã dùng rồi hoặc đã quá hạn. Mở app hải cẩu, bấm ⚙️ → Đăng nhập để gửi link mới nhé.</p>`);
+  if (isIOS && !isStandalone) {
+    // iPhone: app cài ngoài màn hình chính không dùng chung đăng nhập với Safari → đưa mã để dán vào app
+    openSheet(`${shead('Còn 1 bước nữa 🦭')}
+      <p class="sub">Đây là trình duyệt, chưa phải app hải cẩu. Công chúa copy mã bên dưới, mở app hải cẩu ngoài màn hình chính rồi dán vào ô đăng nhập.</p>
+      <input class="in" id="f-transfer" readonly value="${esc(t.rt)}" style="font-size:22px;letter-spacing:2px;text-align:center">
+      <button class="btn block" style="margin-top:12px" data-act="copyTransfer">Copy mã</button>
+      <p class="mini">Mã chỉ dùng được 1 lần. Không cần mở lại email.</p>`);
+    return;
+  }
+  sb.auth.setSession({ access_token: t.at, refresh_token: t.rt }).then(({ error }) => { if (error) toast(viErr(error)); else toast('Đăng nhập thành công!'); });
+}
 if (sb) {
   sb.auth.onAuthStateChange((ev, s) => { const was = session; session = s; if (ev === 'SIGNED_IN' && !was) { closeSheet(); afterLogin(); } if (ev === 'SIGNED_OUT') { session = null; } setSync(); });
-  sb.auth.getSession().then(({ data }) => { session = data.session; if (session) afterLogin(); setSync(); });
+  sb.auth.getSession().then(({ data }) => { session = data.session; if (session) afterLogin(); setSync(); transferSheet(); });
 }
 window.addEventListener('online', () => sync());
 window.addEventListener('offline', setSync);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (sb && !session) sb.auth.getSession().then(({ data }) => { if (data.session && !session) { session = data.session; closeSheet(); afterLogin(); } }); sync(); });
 setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 20000);
 
 /* ================= GIAO DIỆN CHUNG ================= */
@@ -587,16 +612,17 @@ function settingsSheet() {
 }
 let loginEmail = '';
 function loginSheet(step) {
-  if (step === 'code') openSheet(`${shead('Dán link trong email')}
-    <p class="sub">Em đã gửi email tới <b>${esc(loginEmail)}</b>.</p>
-    <ol class="steps mini" style="font-size:16px"><li>Mở email “Your sign-in link”.</li><li><b>Nhấn giữ</b> chữ <b>Sign in</b> → chọn <b>Sao chép liên kết</b> (đừng bấm vào).</li><li>Quay lại đây, dán vào ô dưới rồi bấm Xác nhận.</li></ol>
-    <input class="in" id="f-code" autocomplete="one-time-code" placeholder="Dán link (hoặc mã số) vào đây">
+  if (step === 'code') openSheet(`${shead('Mở email để đăng nhập')}
+    ${loginEmail ? `<p class="sub">Em đã gửi email tới <b>${esc(loginEmail)}</b>.</p>` : ''}
+    <ol class="steps" style="font-size:16px"><li>Mở email <b>mới nhất</b> “Your sign-in link”.</li><li><b>Bấm vào</b> chữ <b>Sign in</b>. Trang web sẽ hiện một <b>mã</b>, bấm <b>Copy mã</b>.</li><li>Quay lại app này, dán mã vào ô dưới rồi bấm Xác nhận.</li></ol>
+    <input class="in" id="f-code" autocomplete="one-time-code" placeholder="Dán mã vào đây">
     <button class="btn block" style="margin-top:12px" data-act="verifyCode">Xác nhận</button>
     <button class="btn ghost block" data-act="login">Gửi lại / đổi email</button>`);
   else openSheet(`${shead('Đăng nhập')}
     <p class="sub">Không cần mật khẩu. Nhập email, em gửi mã đăng nhập vào hộp thư.</p>
     <input class="in" id="f-email" type="email" inputmode="email" autocomplete="email" placeholder="ten@gmail.com" value="${esc(loginEmail)}">
-    <button class="btn block" style="margin-top:12px" data-act="sendCode">Gửi mã đăng nhập</button>`);
+    <button class="btn block" style="margin-top:12px" data-act="sendCode">Gửi email đăng nhập</button>
+    <button class="btn ghost block" data-act="haveCode">Đã có mã từ email? Dán vào đây</button>`);
 }
 function groupSheet() {
   openSheet(`${shead('Chọn nhà của mình')}
@@ -699,19 +725,23 @@ const A = {
     const email = $('#f-email').value.trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return toast('Email chưa đúng');
     loginEmail = email; const btn = document.querySelector('[data-act="sendCode"]'); btn.disabled = true; btn.textContent = 'Đang gửi…';
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
-    if (error) { btn.disabled = false; btn.textContent = 'Gửi mã đăng nhập'; return toast(viErr(error)); }
+    if (error) { btn.disabled = false; btn.textContent = 'Gửi email đăng nhập'; return toast(viErr(error)); }
     loginSheet('code');
   },
   verifyCode: async () => {
     const raw = $('#f-code').value.trim(); if (!raw) return;
-    let res;
     let txt = raw; for (let k = 0; k < 4; k++) { try { const d = decodeURIComponent(txt); if (d === txt) break; txt = d; } catch (e) { break; } }
-    const m = txt.match(/[?&#]token=([^&#\s]+)/);
-    if (m) { const t = (txt.match(/[?&#]type=([a-z_]+)/) || [])[1]; res = await sb.auth.verifyOtp({ token_hash: m[1], type: ['magiclink', 'signup', 'invite', 'email'].includes(t) ? t : 'email' }); }
-    else res = await sb.auth.verifyOtp({ email: loginEmail, token: raw.replace(/\s/g, ''), type: 'email' });
-    if (res.error) return toast(viErr(res.error));
+    let res;
+    const m = txt.match(/[?&#]token=([^&#\s]+)/), rt = txt.match(/refresh_token=([^&#\s]+)/);
+    if (rt) res = await sb.auth.refreshSession({ refresh_token: rt[1] });
+    else if (m) { const t = (txt.match(/[?&#]type=([a-z_]+)/) || [])[1]; res = await sb.auth.verifyOtp({ token_hash: m[1], type: ['magiclink', 'signup', 'invite', 'email'].includes(t) ? t : 'email' }); }
+    else if (/^\d{6,10}$/.test(raw.replace(/\s/g, ''))) res = await sb.auth.verifyOtp({ email: loginEmail, token: raw.replace(/\s/g, ''), type: 'email' });
+    else res = await sb.auth.refreshSession({ refresh_token: raw.replace(/\s/g, '') });
+    if (res.error) return toast(/refresh|token/i.test(res.error.message || '') ? 'Mã không đúng hoặc đã dùng rồi. Gửi lại link mới nhé.' : viErr(res.error));
     closeSheet(); toast('Đăng nhập thành công!');
   },
+  haveCode: () => loginSheet('code'),
+  copyTransfer: async () => { const v = $('#f-transfer').value; try { await navigator.clipboard.writeText(v); toast('Đã copy mã, mở app hải cẩu để dán nhé'); } catch (e) { const i = $('#f-transfer'); i.focus(); i.select(); toast('Giữ tay vào mã để copy'); } },
   logout: async () => { await sb.auth.signOut(); session = null; S.groupId = null; S.groupName = null; S.invite = null; S.lastPull = null; save(); closeSheet(); render(); toast('Đã đăng xuất. Dữ liệu vẫn còn trên máy này.'); },
   groupSetup: groupSheet,
   createGroup: async () => { const { data, error } = await sb.rpc('tamhon_create_group', { p_name: $('#f-gname').value }); if (error) return toast(viErr(error)); closeSheet(); useGroup(data, true); toast('Đã tạo nhà ' + data.name); },
