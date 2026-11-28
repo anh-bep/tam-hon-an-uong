@@ -207,3 +207,9 @@ main{position:relative;z-index:1}
 svg.mm{width:72px;height:72px;flex:none}
 
 svg.chev{width:22px;height:22px;flex:none;color:var(--muted)}
+
+/* ô ngày trên iPhone không bị dài hơn các ô khác */
+input[type=date].in{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left}
+input[type=date].in::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date].in::-webkit-calendar-picker-indicator{margin:0}
+.sheet{overflow-x:hidden}

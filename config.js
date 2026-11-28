@@ -2,5 +2,5 @@
 window.TAMHON_CONFIG = {
   supabaseUrl: "https://hushwgnyqjvxvwagahin.supabase.co",
   supabaseKey: "sb_publishable_uzqzuXEiU0XlRBkl9nxPug_YEaMnjEL",
-  version: "1.2.4"
+  version: "1.3.0"
 };

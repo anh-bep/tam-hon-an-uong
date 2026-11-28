@@ -114,6 +114,27 @@ function checkIng(ing, mult, pool) {
   if (have >= need.q - 1e-9 || (other && have === 0)) return { st: 'ok', need, have, its };
   return { st: 'short', need, have, miss: { q: need.q - have, u: need.u }, its };
 }
+/* Tủ còn lại: trừ trước nguyên liệu của các bữa đã lên lịch (từ hôm nay, chưa nấu) */
+function reserve() {
+  const people = settings().people, t = today();
+  const pool = items().map(it => ({ id: it.id, kind: 'item', data: Object.assign({}, it.data) }));
+  const used = {};
+  docsOf('meal').map(d => d.data).filter(m => m.date >= t && !m.cooked).sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot)).forEach(m => m.dishes.forEach(ds => {
+    const r = ds.rid && recipeById(ds.rid); if (!r) return; const mult = people / (r.servings || 2);
+    (r.ingredients || []).forEach(i => {
+      if (isStaple(i.n) || i.q === '' || i.q == null || isNaN(+i.q)) return;
+      const need = toBase(+i.q * mult, i.u);
+      matchItems(i.n, pool).forEach(it => {
+        if (need.q <= 1e-9 || it.data.qty === '' || it.data.qty == null) return;
+        const b = toBase(it.data.qty, it.data.unit); if (b.u !== need.u) return;
+        const take = Math.min(b.q, need.q); need.q -= take; used[it.id] = (used[it.id] || 0) + take;
+        it.data.qty = Math.round((b.q - take) / normUnit(it.data.unit)[1] * 1000) / 1000;
+      });
+    });
+  }));
+  return { pool, used };
+}
+const availPool = () => reserve().pool;
 function recipeStatus(r, people, pool) {
   const mult = (people || settings().people) / (r.servings || 2);
   const rows = (r.ingredients || []).map(i => ({ i, c: checkIng(i, mult, pool) }));
@@ -328,31 +349,32 @@ function expBadge(it) {
   if (n <= 2) return `<span class="badge b-warn">Còn ${n} ngày</span>`;
   return `<span class="badge b-info">HSD ${fmtS(it.data.exp)}</span>`;
 }
-function itemRow(it) {
-  const out = !hasStock(it);
+function itemRow(it, used) {
+  const out = !hasStock(it), u = used && used[it.id];
+  const left = u ? toBase(it.data.qty, it.data.unit).q - u : null;
   return `<li class="item ${out ? 'out' : ''}">
     <button class="rowbtn col" data-act="editItem" data-id="${esc(it.id)}">
       <div class="name">${esc(it.data.name)}</div>
-      <div class="row wrap" style="gap:6px"><span class="qty">${out ? 'Hết' : esc(fmtQty(it.data.qty, it.data.unit) || 'Có')}</span>${expBadge(it)}</div>
+      <div class="row wrap" style="gap:6px"><span class="qty">${out ? 'Hết' : esc(fmtQty(it.data.qty, it.data.unit) || 'Có')}</span>${expBadge(it)}${u ? `<span class="badge ${left > 1e-9 ? 'b-info' : 'b-warn'}">còn trống ${left > 1e-9 ? esc(fmtQty(left, toBase(1, it.data.unit).u)) : '0'}</span>` : ''}</div>
     </button>
     ${it.data.qty === '' || it.data.qty == null ? '' : `<span class="step"><button data-act="dec" data-id="${esc(it.id)}" aria-label="Bớt">−</button><button data-act="inc" data-id="${esc(it.id)}" aria-label="Thêm">+</button></span>`}
   </li>`;
 }
 function renderTu() {
-  const all = items(), q = norm(UI.tq);
+  const all = items(), q = norm(UI.tq), used = reserve().used;
   const list = all.filter(it => !q || norm(it.data.name).includes(q)).sort((a, b) => a.data.name.localeCompare(b.data.name, 'vi'));
   const soon = all.filter(it => hasStock(it) && it.data.exp && diffDays(today(), it.data.exp) <= 2);
-  let h = hero('Tủ nhà', `${all.filter(hasStock).length} món đang có${soon.length ? ` · ${soon.length} món sắp hết hạn` : ''}`, 'm-seal');
+  let h = hero('Tủ nhà', `${all.filter(hasStock).length} món đang có${soon.length ? ` · ${soon.length} món sắp hết hạn` : ''}${Object.keys(used).length ? ' · “còn trống” = sau khi trừ món đã lên lịch' : ''}`, 'm-seal');
   h += `<div class="search">${svg('i-search')}<input class="in" data-input="tq" placeholder="Tìm trong tủ…" value="${esc(UI.tq)}" aria-label="Tìm trong tủ"></div>`;
   h += `<div class="chips"><button class="chip ${UI.zone === 'all' ? 'on' : ''}" data-act="zone" data-z="all">Tất cả<b>${list.length}</b></button>` +
     ZONES.map(z => `<button class="chip ${UI.zone === z[0] ? 'on' : ''}" data-act="zone" data-z="${z[0]}">${z[2]} ${z[1]}<b>${list.filter(i => i.data.zone === z[0]).length}</b></button>`).join('') + `</div>`;
   h += `<div class="row"><button class="btn grow" data-act="addItem">+ Thêm đồ</button><button class="btn sec grow" data-act="pasteItems">Dán danh sách</button></div>`;
   if (!all.length) return h + `<div class="card">${emptyBox('m-seal', 'Tủ đang trống trơn. Thêm đồ vào để em biết nhà mình còn gì nhé!', '<button class="btn" data-act="pasteItems">Dán cả danh sách cho nhanh</button>')}</div>`;
-  if (soon.length && UI.zone === 'all' && !q) h += `<div class="card" style="background:#FFF7E3"><h3>⏰ Nên nấu sớm</h3><ul class="list">${soon.map(itemRow).join('')}</ul></div>`;
+  if (soon.length && UI.zone === 'all' && !q) h += `<div class="card" style="background:#FFF7E3"><h3>⏰ Nên nấu sớm</h3><ul class="list">${soon.map(x => itemRow(x, used)).join('')}</ul></div>`;
   ZONES.filter(z => UI.zone === 'all' || UI.zone === z[0]).forEach(z => {
     const zl = list.filter(i => (i.data.zone || 'mat') === z[0]); if (!zl.length && UI.zone === 'all') return;
     h += `<div class="card"><div class="zonehead"><span class="zi z-${z[0]}">${z[2]}</span><h3 class="grow">${z[1]}</h3><span class="sub">${zl.length} món</span></div>
-      ${zl.length ? `<ul class="list">${zl.map(itemRow).join('')}</ul>` : `<p class="sub">Chưa có gì ở đây.</p>`}</div>`;
+      ${zl.length ? `<ul class="list">${zl.map(x => itemRow(x, used)).join('')}</ul>` : `<p class="sub">Chưa có gì ở đây.</p>`}</div>`;
   });
   return h;
 }
@@ -391,7 +413,7 @@ function addToStock(name, qty, unit, zone) {
 
 /* ================= TAB: CÔNG THỨC ================= */
 function renderRecipes() {
-  const pool = items(), q = norm(UI.rq);
+  const pool = availPool(), q = norm(UI.rq);
   let list = recipes();
   if (q) list = list.filter(r => norm(r.name).includes(q) || (r.ingredients || []).some(i => norm(i.n).includes(q)));
   const f = UI.rf;
@@ -415,7 +437,7 @@ function recipeSheet(id) {
   rPeople = settings().people;
   const draw = () => {
     const r = recipeById(id); if (!r) return closeSheet();
-    const s = recipeStatus(r, rPeople);
+    const s = recipeStatus(r, rPeople, availPool());
     const rows = s.rows.map(({ i, c }) => {
       const q = i.q !== '' && i.q != null && !isNaN(+i.q) ? (() => { const b = toBase(+i.q * s.mult, i.u); return normUnit(i.u)[1] > 1 || ['g', 'ml'].includes(b.u) ? fmtQty(b.q, b.u) : fmtQty(+i.q * s.mult, i.u); })() : '';
       const st = c.st === 'staple' ? `<span class="badge b-info">Gia vị</span>` : c.st === 'ok' ? `<span class="badge b-ok">Có</span>` : c.st === 'short' ? `<span class="badge b-warn">Thiếu ${esc(fmtQty(c.miss.q, c.miss.u))}</span>` : `<span class="badge b-bad">Thiếu</span>`;
@@ -425,7 +447,7 @@ function recipeSheet(id) {
       <div class="row wrap">${typeBadge(r.type)}${r.src === 'notion' ? '<span class="badge b-info">Từ Notion</span>' : ''}${(r.ingredients || []).length ? (s.miss ? `<span class="badge b-warn">Thiếu ${s.miss} thứ</span>` : `<span class="badge b-ok">Đủ đồ để nấu</span>`) : ''}</div>
       <div class="row" style="margin-top:12px"><span class="grow name">Nấu cho</span><span class="step"><button data-act="rp" data-d="-1" aria-label="Bớt người">−</button><span>${rPeople} người</span><button data-act="rp" data-d="1" aria-label="Thêm người">+</button></span></div>
       ${r.src === 'notion' ? `<p class="mini">Công thức gốc trong Notion ghi cho khoảng ${r.servings || 4} người; em tự chia lại theo số người.</p>` : ''}
-      <h3 style="margin-top:14px">Nguyên liệu</h3>
+      <h3 style="margin-top:14px">Nguyên liệu</h3><p class="mini">“Có/Thiếu” tính theo tủ còn lại, đã trừ các món khác trong lịch.</p>
       ${rows ? `<ul class="list">${rows}</ul>` : '<p class="sub">Chưa có nguyên liệu. Bấm “Sửa” để thêm.</p>'}
       ${(r.steps || []).length ? `<h3 style="margin-top:14px">Cách làm</h3><ol class="steps">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
       ${r.notion ? `<p><a href="${esc(/^https:\/\//.test(r.notion) ? r.notion : '#')}" target="_blank" rel="noopener" style="color:var(--deep);font-weight:800">Mở trang gốc trong Notion ↗</a></p>` : ''}
@@ -500,13 +522,14 @@ let slotF = { t: 'auto', q: '' };
 function slotSheet(d, s) {
   slotF = { t: 'auto', q: '' };
   const draw = () => {
-    const m = meal(d, s), pool = items();
+    const m = meal(d, s), pool = availPool();
     let t = slotF.t; if (t === 'auto') t = !m.dishes.some(x => x.type === 'man') ? 'man' : !m.dishes.some(x => x.type === 'canh') ? 'canh' : 'all';
     const q = norm(slotF.q);
     let list = recipes().filter(r => (t === 'all' || r.type === t) && (!q || norm(r.name).includes(q)));
     list = list.map(r => ({ r, s: (r.ingredients || []).length ? recipeStatus(r, null, pool).miss : 99 })).sort((a, b) => a.s - b.s || a.r.name.localeCompare(b.r.name, 'vi')).slice(0, 60);
     setSheet(`${shead(`${SLOTS[s]} · ${DOW[dow(d)]} ${fmt(d)}`)}
       ${m.dishes.length ? `<ul class="list">${m.dishes.map((x, i) => `<li><span class="emoji">${esc(x.emoji || '🍽️')}</span><span class="grow name">${esc(x.name)}</span>${typeBadge(x.type)}<button class="iconbtn" style="box-shadow:none;background:var(--badbg)" data-act="rmDish" data-i="${i}" aria-label="Bỏ món">${svg('i-close')}</button></li>`).join('')}</ul>` : '<p class="sub">Chưa có món. Chọn bên dưới nhé – thường là 1 mặn + 1 canh.</p>'}
+      ${(() => { const rs = reserve(), ch = items().filter(it => rs.used[it.id]); if (!ch.length) return ''; return `<details class="card" style="background:var(--foam);box-shadow:none;margin:10px 0 0" open><summary class="name" style="cursor:pointer">🧊 Tủ còn lại sau các món đã lên lịch</summary><ul class="list">${ch.map(it => { const p = rs.pool.find(x => x.id === it.id); return `<li><span class="grow name">${esc(it.data.name)}</span><span class="for">có ${esc(fmtQty(it.data.qty, it.data.unit))}</span><span class="badge ${+p.data.qty > 0 ? 'b-ok' : 'b-warn'}">còn ${+p.data.qty > 0 ? esc(fmtQty(p.data.qty, p.data.unit)) : '0'}</span></li>`; }).join('')}</ul></details>`; })()}
       <div class="hr"></div>
       <h3>Tự ghi tên món</h3>
       <div class="row" style="margin-top:6px"><input class="in grow" id="free-name" placeholder="Ví dụ: Cá kho bà ngoại" autocomplete="off"><select class="in" id="free-type" style="width:104px">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${t === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
@@ -542,7 +565,7 @@ function suggestSheet(d, s) {
   const hour = new Date().getHours();
   sugCtx = { d: d || today(), s: s || (hour < 14 ? 'trua' : 'toi') };
   const draw = () => {
-    const pool = items(), { d, s } = sugCtx;
+    const pool = availPool(), { d, s } = sugCtx;
     const scored = recipes().filter(r => (r.ingredients || []).length).map(r => ({ r, st: recipeStatus(r, null, pool) })).filter(x => x.st.total > 0);
     const ready = scored.filter(x => !x.st.miss).sort((a, b) => (b.st.soon - a.st.soon) || a.r.name.localeCompare(b.r.name, 'vi'));
     const near = scored.filter(x => x.st.miss > 0 && x.st.miss <= 2 && x.st.miss < x.st.total).sort((a, b) => a.st.miss - b.st.miss || (b.st.soon - a.st.soon));
