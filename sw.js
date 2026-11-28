@@ -1,5 +1,5 @@
 /* Service worker: giúp app mở được khi mất mạng. Đổi VERSION mỗi lần cập nhật app. */
-const VERSION = 'tamhon-v1.2.2';
+const VERSION = 'tamhon-v1.2.4';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'config.js', 'supabase-2.118.0.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'mermaid.png', 'pearl.png', 'seal.png', 'peng1.png', 'peng2.png', 'peng3.png', 'peng4.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (url.hostname.endsWith('supabase.co')) return; // dữ liệu luôn lấy trực tiếp
   if (url.origin === location.origin) {
     // file của app: lấy bản mới nếu có mạng, mất mạng thì dùng bản đã lưu
-    e.respondWith(fetch(req).then(res => { const cp = res.clone(); caches.open(VERSION).then(c => c.put(req, cp)); return res; })
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => { const cp = res.clone(); caches.open(VERSION).then(c => c.put(req, cp)); return res; })
       .catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
     return;
   }

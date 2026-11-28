@@ -283,7 +283,7 @@ function transferSheet() {
   sb.auth.setSession({ access_token: t.at, refresh_token: t.rt }).then(({ error }) => { if (error) toast(viErr(error)); else toast('Đăng nhập thành công!'); });
 }
 if (sb) {
-  sb.auth.onAuthStateChange((ev, s) => { const was = session; session = s; if (ev === 'SIGNED_IN' && !was) { closeSheet(); afterLogin(); } if (ev === 'SIGNED_OUT') { session = null; } setSync(); });
+  sb.auth.onAuthStateChange((ev, s) => { const was = session; session = s; if ((ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') && !was && s) { closeSheet(); afterLogin(); } if (ev === 'SIGNED_OUT') { session = null; } setSync(); });
   sb.auth.getSession().then(({ data }) => { session = data.session; if (session) afterLogin(); setSync(); transferSheet(); });
 }
 window.addEventListener('online', () => sync());
@@ -739,7 +739,7 @@ const A = {
     else if (/^\d{6,10}$/.test(raw.replace(/\s/g, ''))) res = await sb.auth.verifyOtp({ email: loginEmail, token: raw.replace(/\s/g, ''), type: 'email' });
     else res = await sb.auth.refreshSession({ refresh_token: raw.replace(/\s/g, '') });
     if (res.error) return toast(/refresh|token/i.test(res.error.message || '') ? 'Mã không đúng hoặc đã dùng rồi. Gửi lại link mới nhé.' : viErr(res.error));
-    closeSheet(); toast('Đăng nhập thành công!');
+    session = res.data.session || session; closeSheet(); toast('Đăng nhập thành công!'); afterLogin();
   },
   haveCode: () => loginSheet('code'),
   handoff: async () => {
