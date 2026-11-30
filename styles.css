@@ -213,3 +213,29 @@ input[type=date].in{-webkit-appearance:none;appearance:none;display:block;width:
 input[type=date].in::-webkit-date-and-time-value{text-align:left;margin:0}
 input[type=date].in::-webkit-calendar-picker-indicator{margin:0}
 .sheet{overflow-x:hidden}
+
+/* ===== Bản 1.4.0: chữ gọn hơn, khoảng cách hẹp hơn (theo yêu cầu công chúa 01/12/2026) ===== */
+:root{--tabh:54px}
+.qty{font-weight:400}
+.list>li{padding:6px 0;font-size:11px;gap:8px}
+.list>li .name{font-size:11px}
+.list>li .for,.list>li .mini{font-size:11px}
+.list>li .badge{font-size:10px;padding:1px 7px}
+.list>li .emoji{font-size:18px;width:26px}
+.btn{font-size:13px;min-height:38px;padding:0 14px}
+.btn.sm{font-size:12px;min-height:32px;padding:0 12px}
+.chip{font-size:13px;min-height:34px;padding:0 12px}
+.chips{padding:2px 2px 4px}
+.in,select.in{min-height:42px;padding:8px 12px}
+.search svg{top:10px}
+.card{margin:8px 0;padding:10px 14px}
+.hero{padding:6px 4px 2px}
+.row{gap:8px}
+main{padding-top:4px}
+.step button{width:34px;height:34px;font-size:19px}
+.step span{min-width:52px;font-size:13px}
+.slot{padding:8px 10px;margin-top:6px}
+.check{width:26px;height:26px}
+.tabs{padding:4px 8px max(4px, calc(var(--safe-b) - 18px))}
+.tabs button{min-height:46px;font-size:12px}
+.tabs button svg{width:30px;height:30px}

@@ -32,7 +32,11 @@ Quy tắc tương phản: chữ dài luôn là xanh than `#22305E` trên thẻ t
 ## Font
 - Tiêu đề: **Baloo 2** (600/800)
 - Nội dung: **Nunito** (600–900)
-- Cỡ chữ tối thiểu 16px (nhãn phụ 13–15px, chỉ cho chú thích ngắn). Tiêu đề trang 30px.
+- Tiêu đề trang 30px. Tiêu đề thẻ 20px.
+- Theo yêu cầu công chúa (01/12/2026): chữ trong các dòng danh sách (tên món, số lượng, ghi chú) **11px**; chữ trên nút và chip (Thêm đồ, Dán danh sách, bộ lọc) **13px**; nhãn nhỏ 10px. Số lượng **không in đậm** (Nunito 400).
+- Ô nhập liệu giữ 16px (nhỏ hơn thì iPhone tự phóng to màn hình khi gõ).
+- Khoảng cách gọn: thẻ cách nhau 8px, dòng danh sách đệm 6px, nút cao 38px, chip cao 34px.
+- Thanh tab dưới cao ~54px, sát đáy (chỉ chừa phần thanh home iPhone bớt 18px).
 
 ## Hình khối
 - Bo góc: thẻ 24px, bảng trượt 28px, ô nhập 16px, nút tròn hoàn toàn (999px).
