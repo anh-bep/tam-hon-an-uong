@@ -217,10 +217,11 @@ input[type=date].in::-webkit-calendar-picker-indicator{margin:0}
 /* ===== Bản 1.4.0: chữ gọn hơn, khoảng cách hẹp hơn (theo yêu cầu công chúa 01/12/2026) ===== */
 :root{--tabh:54px}
 .qty{font-weight:400}
-.list>li{padding:6px 0;font-size:11px;gap:8px}
-.list>li .name{font-size:11px}
-.list>li .for,.list>li .mini{font-size:11px}
-.list>li .badge{font-size:10px;padding:1px 7px}
+.list>li{padding:6px 0;font-size:12px;gap:8px}
+.list>li .name{font-size:14px;font-weight:700}
+.list>li .qty{font-size:12px}
+.list>li .for,.list>li .mini{font-size:12px}
+.list>li .badge{font-size:11px;padding:1px 7px}
 .list>li .emoji{font-size:18px;width:26px}
 .btn{font-size:13px;min-height:38px;padding:0 14px}
 .btn.sm{font-size:12px;min-height:32px;padding:0 12px}
