@@ -1,74 +1,67 @@
-# Thẻ Xinh – STYLE.md
+# STYLE.md – Tâm hồn ăn uống
 
 Mọi lần sửa app phải đọc và theo đúng file này.
 
-## Cảm giác chung
-"Khối màu đặc mũm mĩm" (đổi ngày 30/11/2026 theo ảnh mẫu công chúa gửi): **không viền đen**. Banner thẻ là khối màu đặc theo linh vật, chữ trắng, bo góc tròn to, bóng mềm. Nền app hồng sữa nhẹ, các khối thông tin màu trắng nổi bằng bóng mềm.
+## Cảm giác
+Thế giới đại dương mơ màng, ngọt ngào, hơi tếu. Mọi thứ tròn mềm như cục bột, không góc nhọn, không viền đen. Lấy cảm hứng từ ảnh mẫu công chúa gửi (cảnh biển xanh tím, mây trắng, vỏ sò, bong bóng).
 
-## Font & cỡ chữ (đổi 01/12/2026 theo yêu cầu công chúa, thay cho quy tắc ≥16px)
-- **Baloo 2** (Google Fonts), độ đậm 400–800.
-- Tiêu đề (tên thẻ, tiêu đề mục, tiêu đề bảng chọn, tên giao dịch): **12–14px** (h2 14, h3 13, nhãn ô nhập 12).
-- Diễn giải, dòng phụ giao dịch, nhãn nhỏ, chữ thanh tab: **11px**. Chữ thường: 12px.
-- Tên app trên đầu trang: 16px.
-- Số tiền: "Còn dùng được" 18px, ô số liệu 15px, số tiền giao dịch 13px.
-- **Ô nhập giữ 16px**: dưới 16px iPhone sẽ tự phóng to màn hình khi bấm vào ô.
-- Khối gọn: banner thẻ bo 22px, linh vật 64px, không đặt chiều cao tối thiểu; nút cao 44px (nút nhỏ 36px) để vẫn bấm dễ bằng 1 tay.
+## Bảng màu
+| Vai trò | Mã |
+|---|---|
+| Nền chuyển màu (trên → dưới) | `#5E95EC` → `#7EA6F0` → `#93ABEA` → `#8C9CDD` |
+| Thanh trên cùng | `#689CEE` → `#82AAF0` (hơi trong) |
+| Xanh đậm (nút phụ, số lượng) | `#3F5DB0` |
+| Xanh đêm (tiêu đề, chữ trên thanh trên) | `#1F2C66` |
+| Chữ chính | `#22305E` |
+| Chữ phụ | `#4A5585` / `#6B76A0` |
+| Thẻ | `#FFFFFF` |
+| Bọt biển (nền nhạt) | `#F4F6FF` |
+| Đường kẻ | `#DCE3F7` |
+| Hồng san hô (nút chính) | `#F49A8E`, chữ trên nút `#3A1410` |
+| Vàng nắng (nút nổi, nhấn) | `#F7D46A`, chữ `#2B3A78` |
+| Xanh ngọc | `#9FDDEB` |
+| Da đào | `#F6D8B6` |
+| Nâu rái cá | `#A97B57` |
+| Đỏ tim (cảnh báo) | `#E5484D` |
+| Đủ đồ / ổn | nền `#E3F6EA`, chữ `#1F6B42` |
+| Thiếu ít | nền `#FFF1D6`, chữ `#8A5A00` |
+| Thiếu nhiều / hết hạn | nền `#FDE6E4`, chữ `#A3221B` |
 
-## Màu chung (hex)
-| Tên | Mã | Dùng cho |
-|---|---|---|
-| Nền app | `#FFF5F7` | nền trang, nền bảng chọn |
-| Hồng sữa | `#FFE4EC` | thanh đầu trang, khối chào, tab đang chọn |
-| Mực | `#3A2530` | chữ chính, mọi đường viền, bóng |
-| Mực nhạt | `#6B4F5C` | chữ phụ |
-| Nút chính | `#D63A6E` (chữ trắng) | nút hành động, nút + |
-| Hồng | `#FF6F91` | viền focus, điểm nhấn |
-| Ổn | `#1E7A4C` trên `#DDF5E6` | đã trả đủ, tiền vào |
-| Sắp hạn | `#8A4B00` trên `#FFF0C9` | còn ≤ số ngày nhắc |
-| Quá hạn | `#B3261E` trên `#FFE1DE` | quá hạn, xoá |
+Quy tắc tương phản: chữ dài luôn là xanh than `#22305E` trên thẻ trắng. Chữ trắng chỉ dùng cho tiêu đề lớn đặt trên nền xanh, có bóng chữ nhẹ.
+
+## Font
+- Tiêu đề: **Baloo 2** (600/800)
+- Nội dung: **Nunito** (600–900)
+- Tiêu đề trang 30px. Tiêu đề thẻ 20px.
+- Theo yêu cầu công chúa (01/12/2026): trong các dòng danh sách: **tên món 14px** (đậm 700), **số lượng 12px**, ghi chú 12px, nhãn nhỏ 11px; chữ trên nút và chip (Thêm đồ, Dán danh sách, bộ lọc) **13px**. Số lượng **không in đậm** (Nunito 400).
+- Ô nhập liệu giữ 16px (nhỏ hơn thì iPhone tự phóng to màn hình khi gõ).
+- Khoảng cách gọn: thẻ cách nhau 8px, dòng danh sách đệm 6px, nút cao 38px, chip cao 34px.
+- Thanh tab dưới cao ~54px, sát đáy (chỉ chừa phần thanh home iPhone bớt 18px).
 
 ## Hình khối
-- **Không dùng viền đen/màu mực** cho bất kỳ khung nào.
-- Khối trắng (thẻ thông tin, ô số liệu, ưu đãi): không viền, bóng mềm `0 6px 16px rgba(58,37,48,.13)`.
-- Banner thẻ, khối gợi ý thẻ, đầu trang ưu đãi: nền màu đặc `card` của linh vật, chữ trắng, bóng `0 8px 20px rgba(58,37,48,.18)`. Linh vật nằm trong vòng tròn trắng mờ 20%.
-- Trên nền màu đặc: thanh hạn mức nền trắng 35%, phần đã dùng màu trắng; nhãn phụ dạng viên thuốc trắng mờ 24% chữ trắng. Nhãn trạng thái (sắp hạn/quá hạn/đã trả) giữ nền nhạt chữ đậm.
-- Ô nhập, chip, nút chọn: viền 2px hồng nhạt `#F1D9E2`; khi chọn: nền `#D63A6E` chữ trắng; khi gõ: viền `#FF6F91`.
-- Nút: không viền, bóng mềm; nút + giữa thanh dưới có vòng trắng 4px.
-- Bo góc: khối/thẻ 28px, bảng chọn 32px phía trên, ô nhập 18px, nút & nhãn dạng viên thuốc (999px).
-- Nút cao tối thiểu 50px (nút nhỏ 42px), nút + 66px. Chừa vùng tai thỏ và thanh home.
-- Icon giao diện là SVG nét 2.2–3px, **luôn có width/height** (class `.i` = 24px).
+- Bo góc: thẻ 24px, bảng trượt 28px, ô nhập 16px, nút tròn hoàn toàn (999px).
+- Bóng đổ: `0 6px 18px rgba(43,58,120,.14)`.
+- Nút cao tối thiểu 44–56px, bấm được bằng một tay.
+- Thanh tab dưới cùng trắng, bo 26px phía trên, chừa vùng thanh home iPhone (`env(safe-area-inset-bottom)`); thanh trên chừa tai thỏ.
+- Trang trí: bong bóng nổi chậm phía sau (tắt khi máy bật "giảm chuyển động").
 
-## Kho linh vật (mascots.js + file m-<id>.png)
-Dùng **hình công chúa gửi** (30/11/2026), đã tách nền thành PNG nền trong suốt 320×320, tên `m-<id>.png`. Không vẽ lại bằng SVG nữa.
-Mỗi thẻ chọn 1 linh vật; banner thẻ dùng `card` làm nền đặc với chữ trắng (tương phản ≥ 3,7:1); `bg` dùng cho chấm tròn nhỏ trong danh sách. Hình hiển thị bằng `<img>` trong khung có kích thước cố định (`.ms`, `.dot`, `.brand`), luôn `object-fit: contain`.
+## Linh vật & hình
+| Linh vật | Dùng ở | Nguồn |
+|---|---|---|
+| Hải cẩu trắng vẫy tay (`seal.png`, `#m-seal`) | Logo, tab Tủ nhà, icon app | Hình công chúa gửi (27/11/2026), đã tách nền |
+| 4 chim cánh cụt đội mũ xanh (`peng1–4.png`: cầm bản đồ, vẫy tay, cầm điện thoại, ôm quà) | Đứng trên đáy cát của cảnh biển (điện thoại: 2 con; màn hình rộng: 4 con) | Hình công chúa gửi (27/11/2026), đã tách nền |
+| Nàng tiên cá tóc cam, đuôi ngọc (`mermaid.png`, `#m-mermaid`) | Tab Công thức | Hình công chúa gửi (27/11/2026), đã tách nền |
+| Vỏ sò ngọc trai + san hô (`pearl.png`, `#m-pearl`) | Nút "Hôm nay nấu gì?", bảng gợi ý món, icon app | Hình công chúa gửi (27/11/2026), đã tách nền |
+| Rái cá ôm sao biển (`#m-otter`) | Tab Lịch | Vẽ SVG |
+| Cá mập con xách giỏ rau (`#m-shark`) | Tab Đi chợ | Vẽ SVG |
 
-| id | Linh vật | card (nền đặc, chữ trắng) | bg | main | deep |
-|---|---|---|---|---|---|
-| heo | Heo đất (linh vật app, icon app) | `#D9576A` | `#FFE7DE` | `#F08A70` | `#86331F` |
-| meo | Mèo thần tài | `#D4652F` | `#FFEBDD` | `#E5484D` | `#8A2A1C` |
-| coc | Cóc ngậm tiền | `#43904F` | `#EAF6D9` | `#6DB33F` | `#3B5A12` |
-| rong | Rồng con | `#6E8E25` | `#F4F6D2` | `#8DB23A` | `#3F5410` |
-| kilan | Kì lân | `#8A6CCB` | `#FFE0F3` | `#FF4FBE` | `#7A1458` |
-| cao | Cáo 9 đuôi | `#D2475C` | `#E3F4FF` | `#E8455F` | `#7A1C30` |
-| koi | Cá chép koi | `#2C5299` | `#DDF4F8` | `#F08A24` | `#0E5563` |
-| gau | Gấu | `#9A6A45` | `#F5E8DC` | `#9A6A45` | `#5E3B20` |
-| gi | Gi béo (corgi, thêm 01/12/2026) | `#24807A` | `#FFEEDD` | `#E8853D` | `#7A3A10` |
-| tho | Thỏ | `#D45C80` | `#FFEFF3` | `#F06A8C` | `#7A2440` |
+Icon app: nền xanh chuyển màu có tia nắng, bong bóng, cát; vỏ ngọc trai bên phải, hải cẩu trắng vẫy tay bên trái, cá cam bơi phía trên, sao biển góc dưới.
 
-Thêm linh vật mới: tách nền hình thành PNG 320×320 nền trong suốt, đặt tên `m-<id>.png`, thêm 1 dòng vào `MASCOTS` và vào bảng này, thêm tên file vào `SHELL` trong sw.js. (Chưa có hình tì hưu.)
+Cảnh biển phía sau (cố định, không bấm được): tia nắng mờ, bong bóng nổi, 3 con cá bơi ngang (cam `#FFB86B`, hồng `#F49AC1`, ngọc `#7EDCF0`), đáy cát `#FBE7C2`→`#EBC98F` với rong biển xanh đung đưa, san hô đỏ `#F2735E` và tím `#B26BC8`, sao biển cam/hồng/ngọc, vỏ sò hồng/tím. Tắt chuyển động khi máy bật "giảm chuyển động".
 
-## Trang ưu đãi & "Nên quẹt thẻ nào?"
-- Mỗi ưu đãi là một khối bo 22px, emoji theo loại: 💰 hoàn tiền, 🏷️ giảm giá, ⭐ tích điểm, 📆 trả góp 0%, ✨ đặc quyền. Ưu đãi hết hạn hiện mờ.
-- Nút tìm ở đầu trang: tròn 50px, nền `#D63A6E`, icon kính lúp trắng.
-- Kết quả gợi ý: mỗi thẻ một khối màu linh vật; thẻ nên dùng có viền 3px + bóng, nhãn "Nên dùng" xanh. Cảnh báo chữ `#B3261E`.
-- Không dùng class `top` cho thứ khác ngoài thanh đầu trang (đã từng làm vỡ khối kết quả).
+Các linh vật vẽ có chuyển màu nhẹ, mắt có chấm sáng trắng. Mặt linh vật: 2 chấm mắt `#22305E`, má hồng `#F49A8E` mờ 70%, miệng 1 nét cong.
 
-## Logo ngân hàng
-- Danh sách trong `banks.js` (59 ngân hàng/công ty tài chính phát hành thẻ, nguồn danh bạ NAPAS/VietQR, đã cập nhật tên MBV, VCBNeo, Vikki). Logo luôn đặt trên ô nền trắng bo 8px (`.blogo`) để rõ trên mọi màu.
-- Ô chọn ngân hàng: nút trắng hiện logo + tên; bấm mở danh sách có ô tìm kiếm; cuối danh sách có "Ngân hàng khác (tự gõ tên)".
-
-## Quy tắc riêng
-- Giao diện tiếng Việt, tiền dạng `1.500.000đ`, ngày `dd/mm/yyyy`.
-- Tiền ra (chi, phí) ghi `−`, tiền vào (thanh toán, hoàn) ghi `+` màu xanh.
-- Chỉ lưu **4 số cuối** của thẻ. Không bao giờ thêm ô nhập số thẻ đầy đủ, CVV, ngày hết hạn thẻ.
-- Không dùng class `.in` cho thứ khác ngoài ô nhập (đã từng làm vỡ dòng giao dịch).
+## Ngôn ngữ & định dạng
+- Giao diện tiếng Việt, xưng "em" với người dùng ở các câu thông báo.
+- Ngày `dd/mm/yyyy`, tuần bắt đầu thứ Hai. Tiền VNĐ. Số thập phân dùng dấu phẩy (0,5 kg).
+- Loại món: Mặn (hồng), Canh (ngọc), Rau (xanh lá), Khác (tím nhạt).

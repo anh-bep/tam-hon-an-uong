@@ -1,47 +1,49 @@
-# Thẻ Xinh 🐷
+# Tâm hồn ăn uống 🦦
 
-App quản lý thẻ tín dụng: hạn mức, giao dịch, kỳ sao kê, hạn thanh toán, trả góp, hoàn tiền. Cài được lên màn hình chính iPhone và Android.
+App tủ lạnh, thực đơn tuần và danh sách đi chợ của nhà mình. Cài được lên màn hình chính iPhone và Android.
 
-App: https://anh-bep.github.io/the-xinh/
-
-## Cài đặt 1 lần
+## Cách đưa app lên mạng (làm 1 lần)
 
 ### Bước 1 – Tạo bảng dữ liệu trên Supabase
-1. Vào supabase.com, mở project **Góc bếp nhà Lily**.
-2. Menu trái bấm **SQL Editor** → **New query**.
-3. Copy toàn bộ file `supabase.sql`, dán vào, bấm **Run**. Thấy "Success" là xong. (Bảng của app này có tiền tố `thexinh_`, không đụng tới bảng của Tâm hồn ăn uống.)
+1. Vào supabase.com, mở project `app-maker`.
+2. Menu trái bấm **SQL Editor** rồi chọn **New query**.
+3. Mở file `supabase.sql`, copy toàn bộ nội dung, dán vào, bấm **Run**. Thấy chữ "Success" là xong.
 
-### Bước 2 – Cho phép đăng nhập từ link mới
+### Bước 2 – Cho phép đăng nhập bằng email
 1. Vào **Authentication → URL Configuration**.
-2. Ở **Redirect URLs**, bấm **Add URL**, thêm: `https://anh-bep.github.io/the-xinh/**`
-3. Giữ nguyên Site URL đang có.
+   - **Site URL**: `https://anh-bep.github.io/tam-hon-an-uong/`
+   - **Redirect URLs**, bấm Add URL: `https://anh-bep.github.io/tam-hon-an-uong/**`
+2. Không cần sửa mẫu email (gói miễn phí không cho sửa). Khi đăng nhập trên iPhone: mở email, **nhấn giữ** chữ "Sign in" → **Sao chép liên kết** → dán vào app. Không bấm vào link, vì link sẽ mở ra Safari chứ không mở vào app đã cài.
+
+### Bước 3 – Đưa code lên GitHub Pages
+1. Vào github.com, bấm **+ → New repository**. Đặt tên `tam-hon-an-uong`, chọn **Public**, bấm **Create repository**.
+2. Trong repo mới, bấm **uploading an existing file**. Giải nén file zip, chọn **tất cả** file (không có thư mục con) để tải lên, rồi bấm **Commit changes**.
+3. Vào **Settings → Pages**. Ở mục Source chọn **Deploy from a branch**, branch **main**, thư mục **/(root)**, bấm **Save**.
+4. Đợi 1–2 phút, app sẽ có ở: https://anh-bep.github.io/tam-hon-an-uong/
 
 ## Cài lên điện thoại
-- **iPhone**: mở link bằng **Safari** → nút Chia sẻ ⬆️ → **Thêm vào MH chính**.
-- **Android**: mở link bằng **Chrome** → ⋮ → **Cài đặt ứng dụng**.
+- **iPhone**: mở link bằng **Safari**, bấm nút Chia sẻ ⬆️, chọn **Thêm vào MH chính**.
+- **Android**: mở link bằng **Chrome**, bấm ⋮, chọn **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**).
 
-## Đăng nhập
-Cài đặt → Đăng nhập bằng email → mở email "Your sign-in link" → bấm **Sign in** → trang hiện mã → Copy mã → dán vào app. App tự tạo ví riêng và đưa dữ liệu trên máy lên.
+## Dùng chung với chồng/vợ
+1. Mở app, bấm ⚙️ → **Đăng nhập bằng email**, nhập mã trong email.
+2. Bấm **Tạo nhà**. App sẽ hiện **mã mời** gồm 6 ký tự.
+3. Người kia cài app, đăng nhập bằng email của họ, rồi nhập mã mời. Cách khác: vào ⚙️ → **Thành viên & mời**, nhập email của họ. Họ chỉ cần đăng nhập đúng email đó là tự vào nhà.
 
-## Nhập giao dịch từ ảnh sao kê
-Gửi ảnh cho Claude trong project App-Maker. Claude trả về các dòng dạng:
-```
-ngày | số tiền | nội dung | loại | danh mục
-28/11/2026 | 150.000 | Grab | chi | Đi lại
-```
-Trong app: Giao dịch → **Dán danh sách giao dịch** → chọn thẻ → dán → Nhập. Dòng trùng sẽ được bỏ qua.
+## Lưu ý
+- Email đăng nhập miễn phí của Supabase chỉ gửi được vài email mỗi giờ. Nếu báo "gửi nhiều quá" thì đợi khoảng 1 tiếng rồi thử lại.
+- Repo để Public nên code và danh sách công thức xem được công khai. Còn dữ liệu tủ lạnh và thực đơn nằm trên Supabase, chỉ người trong nhà xem được.
+- Mất mạng vẫn dùng được bình thường, có mạng lại app tự đồng bộ.
+- Nên thỉnh thoảng sao lưu: ⚙️ → **Xuất file JSON**.
 
-## Ưu đãi thẻ & gợi ý thẻ nên quẹt
-- Mở thẻ → **🎁 Ưu đãi của thẻ**: thêm tay hoặc **Dán danh sách** theo mẫu:
-```
-tên | áp dụng ở | loại | mức | tối đa/kỳ | chi tối thiểu | hạn đến | ghi chú
-Hoàn tiền online | shopee, lazada | hoàn | 10% | 300k | kỳ 4tr | 31/12/2026 |
-(cột "chi tối thiểu": ghi "kỳ 4tr" nếu điều kiện là tổng chi cả kỳ sao kê, ghi "3tr" nếu là mỗi giao dịch)
-```
-- Nút kính lúp ở góc trên (hoặc ô "Sắp mua gì?"): gõ "mua đồ Shopee", nhập số tiền → app xếp hạng thẻ theo tiền ưu đãi ước tính (đã trừ phần ưu đãi đã dùng trong kỳ), số ngày miễn lãi, hạn mức còn lại.
-
-## Cách app tính
-- Giao dịch từ sau ngày sao kê kỳ trước đến hết ngày sao kê thuộc về kỳ đó.
-- Cần trả = dư nợ cuối kỳ sao kê gần nhất − tiền đã trả/hoàn sau ngày sao kê.
-- Trả góp: chia gốc đều theo số tháng (+ phí mỗi tháng), mỗi kỳ sao kê ghi 1 phần, bắt đầu từ kỳ có giao dịch. Phần gốc chưa góp vẫn giữ hạn mức.
-- Còn dùng được = hạn mức − dư nợ đã ghi − gốc trả góp còn lại.
+## Cấu trúc file
+| File | Là gì |
+|---|---|
+| `index.html` | Trang chính + hình vẽ linh vật |
+| `styles.css` | Giao diện (theo STYLE.md) |
+| `app.js` | Toàn bộ chức năng |
+| `data.js` | 32 món từ Notion + 40 món cơm nhà |
+| `config.js` | Địa chỉ Supabase + publishable key |
+| `sw.js`, `manifest.webmanifest`, các file `.png` | Để cài lên điện thoại và dùng khi mất mạng |
+| `supabase.sql` | Bảng dữ liệu + bảo mật (dán vào SQL Editor) |
+| `STYLE.md` | Quy tắc giao diện |

@@ -1,12 +1,12 @@
 /* Service worker: giúp app mở được khi mất mạng. Đổi VERSION mỗi lần cập nhật app. */
-const VERSION = 'thexinh-v1.4.0';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'mascots.js', 'banks.js', 'config.js', 'supabase-2.118.0.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'm-heo.png', 'm-meo.png', 'm-coc.png', 'm-rong.png', 'm-kilan.png', 'm-cao.png', 'm-koi.png', 'm-gau.png', 'm-tho.png', 'm-gi.png'];
+const VERSION = 'tamhon-v1.4.1';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'config.js', 'supabase-2.118.0.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'mermaid.png', 'pearl.png', 'seal.png', 'peng1.png', 'peng2.png', 'peng3.png', 'peng4.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('tamhon') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
