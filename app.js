@@ -40,6 +40,7 @@ const docsOf = kind => Object.values(S.docs).filter(d => d.kind === kind && !d.d
 
 let UI = Object.assign({ tab: 'tu', zone: 'all', rf: 'all', rq: '', tq: '', cal: 'tuan', cur: today(), range: 'tuan' }, (() => { try { return JSON.parse(localStorage.getItem(LSUI)) || {}; } catch (e) { return {}; } })());
 UI.cur = UI.cur || today();
+UI.tq = ''; UI.rq = ''; // mở app lại thì luôn bỏ ô tìm kiếm cũ, tránh tưởng mất dữ liệu
 const saveUI = () => { try { localStorage.setItem(LSUI, JSON.stringify(UI)); } catch (e) {} };
 
 /* ================= CÀI ĐẶT ================= */
@@ -368,13 +369,14 @@ function renderTu() {
   h += `<div class="search">${svg('i-search')}<input class="in" data-input="tq" placeholder="Tìm trong tủ…" value="${esc(UI.tq)}" aria-label="Tìm trong tủ"></div>`;
   h += `<div class="chips"><button class="chip ${UI.zone === 'all' ? 'on' : ''}" data-act="zone" data-z="all">Tất cả<b>${list.length}</b></button>` +
     ZONES.map(z => `<button class="chip ${UI.zone === z[0] ? 'on' : ''}" data-act="zone" data-z="${z[0]}">${z[2]} ${z[1]}<b>${list.filter(i => i.data.zone === z[0]).length}</b></button>`).join('') + `</div>`;
+  if (q || UI.zone !== 'all') h += `<div class="card" style="background:#FFF7E3;padding:8px 14px"><div class="row"><span class="grow mini">Đang lọc${q ? ` theo “<b>${esc(UI.tq)}</b>”` : ''}${UI.zone !== 'all' ? ` · chỉ xem ${esc(zoneName(UI.zone))}` : ''} – đang hiện ${list.filter(i => UI.zone === 'all' || i.data.zone === UI.zone).length}/${all.length} món</span><button class="btn sm sun" data-act="clearFilter">Xem tất cả</button></div></div>`;
   h += `<div class="row"><button class="btn grow" data-act="addItem">+ Thêm đồ</button><button class="btn sec grow" data-act="pasteItems">Dán danh sách</button></div>`;
   if (!all.length) return h + `<div class="card">${emptyBox('m-seal', 'Tủ đang trống trơn. Thêm đồ vào để em biết nhà mình còn gì nhé!', '<button class="btn" data-act="pasteItems">Dán cả danh sách cho nhanh</button>')}</div>`;
   if (soon.length && UI.zone === 'all' && !q) h += `<div class="card" style="background:#FFF7E3"><h3>⏰ Nên nấu sớm</h3><ul class="list">${soon.map(x => itemRow(x, used)).join('')}</ul></div>`;
   ZONES.filter(z => UI.zone === 'all' || UI.zone === z[0]).forEach(z => {
     const zl = list.filter(i => (i.data.zone || 'mat') === z[0]); if (!zl.length && UI.zone === 'all') return;
     h += `<div class="card"><div class="zonehead"><span class="zi z-${z[0]}">${z[2]}</span><h3 class="grow">${z[1]}</h3><span class="sub">${zl.length} món</span></div>
-      ${zl.length ? `<ul class="list">${zl.map(x => itemRow(x, used)).join('')}</ul>` : `<p class="sub">Chưa có gì ở đây.</p>`}</div>`;
+      ${zl.length ? `<ul class="list">${zl.map(x => itemRow(x, used)).join('')}</ul>` : `<p class="sub">${q ? `Không có món nào khớp “${esc(UI.tq)}” ở đây.` : 'Chưa có gì ở đây.'}</p>`}</div>`;
   });
   return h;
 }
@@ -675,6 +677,7 @@ const A = {
   close: closeSheet,
   settings: settingsSheet,
   zone: d => { UI.zone = d.z; saveUI(); rerender(); },
+  clearFilter: () => { UI.tq = ''; UI.zone = 'all'; saveUI(); render(); },
   addItem: () => itemSheet(),
   editItem: d => itemSheet(d.id),
   pasteItems: pasteSheet,
